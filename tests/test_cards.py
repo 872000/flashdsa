@@ -38,3 +38,14 @@ def test_card_ids_unique():
 def test_answers_are_substantive():
     for card in load_deck():
         assert len(card.answer.split()) >= 8, f"answer too thin for {card.id}"
+
+
+def test_load_deck_rejects_non_list_json(tmp_path):
+    import json
+
+    import pytest
+
+    bad = tmp_path / "deck.json"
+    bad.write_text(json.dumps({"not": "a list"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="must be a JSON list"):
+        load_deck(bad)

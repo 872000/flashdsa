@@ -28,6 +28,9 @@ def load_deck(path: str | Path = DEFAULT_DECK_PATH) -> list[Card]:
     with open(path, encoding="utf-8") as fh:
         raw = json.load(fh)
 
+    if not isinstance(raw, list):
+        raise ValueError(f"deck must be a JSON list of cards, got {type(raw).__name__}")
+
     cards: list[Card] = []
     seen: set[str] = set()
     for i, entry in enumerate(raw):
