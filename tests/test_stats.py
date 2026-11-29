@@ -89,3 +89,19 @@ def test_heatmap_counts_reviews_per_day(tmp_path):
     assert heat[TODAY - timedelta(days=1)] == 1
     assert heat[TODAY - timedelta(days=6)] == 0
     conn.close()
+
+
+def test_heatmap_ignores_reviews_after_today(tmp_path):
+    conn = make_conn(tmp_path, [("arr-01", 5, TODAY + timedelta(days=3))])
+    heat = stats.heatmap(conn, days=7, today=TODAY)
+    assert len(heat) == 7
+    assert max(heat) == TODAY
+    assert sum(heat.values()) == 0
+    conn.close()
+
+
+def test_heatmap_rejects_nonpositive_days(tmp_path):
+    conn = make_conn(tmp_path)
+    with pytest.raises(ValueError, match="days must be at least 1"):
+        stats.heatmap(conn, days=0, today=TODAY)
+    conn.close()

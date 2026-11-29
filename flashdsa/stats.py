@@ -71,12 +71,14 @@ def forecast(conn: sqlite3.Connection, days: int = 7, today: date | None = None)
 
 def heatmap(conn: sqlite3.Connection, days: int = 90, today: date | None = None) -> dict[date, int]:
     """Reviews per calendar day for the last `days` days (heatmap source)."""
+    if days < 1:
+        raise ValueError("days must be at least 1")
     today = today or date.today()
     start = today - timedelta(days=days - 1)
     counts: dict[date, int] = {start + timedelta(days=i): 0 for i in range(days)}
     for row in conn.execute(
-        "SELECT reviewed_at, COUNT(*) AS n FROM reviews WHERE reviewed_at >= ? GROUP BY reviewed_at",
-        (start.isoformat(),),
+        "SELECT reviewed_at, COUNT(*) AS n FROM reviews WHERE reviewed_at >= ? AND reviewed_at <= ? GROUP BY reviewed_at",
+        (start.isoformat(), today.isoformat()),
     ):
         counts[date.fromisoformat(row["reviewed_at"])] = row["n"]
     return counts
