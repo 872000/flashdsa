@@ -75,6 +75,13 @@ def test_forecast_counts_overdue_cards_on_day_zero(tmp_path):
     conn.close()
 
 
+def test_forecast_rejects_nonpositive_days(tmp_path):
+    conn = make_conn(tmp_path)
+    with pytest.raises(ValueError, match="days must be at least 1"):
+        stats.forecast(conn, days=0, today=TODAY)
+    conn.close()
+
+
 def test_heatmap_counts_reviews_per_day(tmp_path):
     conn = make_conn(
         tmp_path,

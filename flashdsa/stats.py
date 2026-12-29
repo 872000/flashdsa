@@ -54,6 +54,8 @@ def forecast(conn: sqlite3.Connection, days: int = 7, today: date | None = None)
     further out land on the right day instead of piling onto day 0.
     Overdue cards (next_review in the past) are counted on day 0.
     """
+    if days < 1:
+        raise ValueError("days must be at least 1")
     today = today or date.today()
     next_reviews = [row["next_review"] for row in conn.execute("SELECT next_review FROM cards")]
 
